@@ -34,3 +34,6 @@ url = "2"
 
 [target.'cfg(unix)'.dependencies]
 nix = { version = "0.32", features = ["signal"] }
+
+[lints.cargo]
+unused_dependencies = "deny"
