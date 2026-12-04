@@ -128,7 +128,7 @@ impl log::Log for Logger {
         }
         let line = format!(
             "{} [{}] {}\n",
-            chrono::Local::now().format("%Y-%m-%dT%H:%M:%S%.3f"),
+            jiff::ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S%.3f"),
             record.level(),
             record.args()
         );

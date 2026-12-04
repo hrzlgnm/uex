@@ -5,7 +5,7 @@
 
 use std::io;
 use std::io::IsTerminal;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use crossterm::execute;
 use crossterm::terminal::{
@@ -199,6 +199,14 @@ fn fmt_secs(d: Duration) -> String {
     }
 }
 
+/// A wall-clock stamp in the local zone, for the `%H:%M:%S` renders;
+/// the epoch on an out-of-range stamp (never in practice).
+fn local_at(st: SystemTime) -> jiff::ZonedDateTime {
+    jiff::Timestamp::try_from(st)
+        .unwrap_or_default()
+        .to_zoned_datetime(jiff::tz::TimeZone::system())
+}
+
 fn draw_header(frame: &mut Frame, area: Rect, app: &App) {
     let adverts: usize = app.devices.values().map(|d| d.adverts.len()).sum();
     let search = if app.passive {
@@ -368,11 +376,7 @@ fn draw_searches(frame: &mut Frame, area: Rect, app: &App) {
                 }
             };
             Row::new(vec![
-                Cell::from(
-                    chrono::DateTime::<chrono::Local>::from(s.at)
-                        .format("%H:%M:%S")
-                        .to_string(),
-                ),
+                Cell::from(local_at(s.at).strftime("%H:%M:%S").to_string()),
                 src,
                 Cell::from(short_type(&s.st).to_string()),
                 Cell::from(s.mx.clone()),
@@ -561,7 +565,7 @@ fn advert_detail_lines(key: &str, a: &Advert, now: Instant) -> Vec<Line<'static>
         "Last seen",
         format!(
             "{} · {}× · first {} ago",
-            chrono::DateTime::<chrono::Local>::from(a.seen_at).format("%H:%M:%S"),
+            local_at(a.seen_at).strftime("%H:%M:%S"),
             a.count,
             fmt_secs(now - a.first_seen)
         ),
@@ -793,12 +797,7 @@ fn draw_packets(frame: &mut Frame, area: Rect, app: &App) {
                 source_label(&p.src, &p.iface)
             };
             ListItem::new(Line::from(vec![
-                Span::styled(
-                    chrono::DateTime::<chrono::Local>::from(p.at)
-                        .format("%H:%M:%S%.3f ")
-                        .to_string(),
-                    DIM,
-                ),
+                Span::styled(local_at(p.at).strftime("%H:%M:%S%.3f ").to_string(), DIM),
                 Span::raw(format!("{src:<28} ")),
                 Span::raw(e.summary.clone()),
             ]))
