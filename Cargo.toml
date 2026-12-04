@@ -21,7 +21,10 @@ crossterm = "0.29"
 socket2 = { version = "0.6", features = ["all"] }
 socket-pktinfo = "0.4"
 log = "0.4"
-chrono = "0.4"
+# Time formatting for log lines and packet wall-clock renders;
+# chrono is unmaintained (RUSTSEC-2026-0543), jiff is the maintained
+# replacement, sound for local time in a multithreaded program.
+jiff = "1"
 anyhow = "1"
 if-addrs = { version = "0.15", features = ["link-local"] }
 clap = { version = "4", features = ["derive"] }

@@ -497,7 +497,7 @@ impl App {
     /// Discovery event line: stdout when headless, log otherwise.
     fn note(&self, line: String) {
         if self.headless {
-            println!("{} {line}", chrono::Local::now().format("%H:%M:%S"));
+            println!("{} {line}", jiff::ZonedDateTime::now().strftime("%H:%M:%S"));
         } else {
             log::info!("uex: {line}");
         }
